@@ -17,6 +17,7 @@ jobs:
         run: |
           test -f spotty-5.html
           test -f spotty_icon.png
+          test -f google-services.json
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -35,6 +36,8 @@ jobs:
           mkdir -p app/src/main/assets app/src/main/java/com/lordix/spotty app/src/main/res/values app/src/main/res/drawable-nodpi
           cp spotty-5.html app/src/main/assets/index.html
           cp spotty_icon.png app/src/main/res/drawable-nodpi/ic_launcher.png
+          cp google-services.json app/google-services.json
+
           cat > settings.gradle <<'GRADLE'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement {
@@ -44,18 +47,29 @@ jobs:
           rootProject.name = 'Spotty'
           include ':app'
           GRADLE
+
           cat > build.gradle <<'GRADLE'
-          plugins { id 'com.android.application' version '8.7.3' apply false }
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+              id 'com.google.gms.google-services' version '4.4.2' apply false
+          }
           GRADLE
+
           cat > gradle.properties <<'GRADLE'
           org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
           android.useAndroidX=true
           GRADLE
+
           cat > app/build.gradle <<'GRADLE'
-          plugins { id 'com.android.application' }
+          plugins {
+              id 'com.android.application'
+              id 'com.google.gms.google-services'
+          }
+
           android {
               namespace 'com.lordix.spotty'
               compileSdk 35
+
               defaultConfig {
                   applicationId 'com.lordix.spotty'
                   minSdk 23
@@ -64,15 +78,33 @@ jobs:
                   versionName '1.0'
               }
           }
-          dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+
+          dependencies {
+              implementation 'androidx.webkit:webkit:1.12.1'
+              implementation platform('com.google.firebase:firebase-bom:34.0.0')
+              implementation 'com.google.firebase:firebase-messaging'
+          }
           GRADLE
+
           cat > app/src/main/AndroidManifest.xml <<'XML'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
               <uses-permission android:name="android.permission.CAMERA" />
-              <application android:allowBackup="false" android:icon="@drawable/ic_launcher" android:roundIcon="@drawable/ic_launcher" android:label="Spotty" android:theme="@style/AppTheme" android:usesCleartextTraffic="false">
-                  <activity android:name=".MainActivity" android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize" android:exported="true">
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+              <application
+                  android:allowBackup="false"
+                  android:icon="@drawable/ic_launcher"
+                  android:roundIcon="@drawable/ic_launcher"
+                  android:label="Spotty"
+                  android:theme="@style/AppTheme"
+                  android:usesCleartextTraffic="false">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+                      android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
@@ -81,6 +113,7 @@ jobs:
               </application>
           </manifest>
           XML
+
           cat > app/src/main/res/values/styles.xml <<'XML'
           <resources>
               <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
@@ -92,6 +125,7 @@ jobs:
               </style>
           </resources>
           XML
+
           cat > app/src/main/java/com/lordix/spotty/MainActivity.java <<'JAVA'
           package com.lordix.spotty;
 
@@ -129,11 +163,15 @@ jobs:
                       getWindow().setNavigationBarContrastEnforced(false);
                       getWindow().setStatusBarContrastEnforced(false);
                   }
+
                   webView = new WebView(this);
                   webView.setBackgroundColor(android.graphics.Color.rgb(16,18,17));
                   setContentView(webView);
+
                   WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                      .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+                      .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                      .build();
+
                   WebSettings s = webView.getSettings();
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
@@ -144,65 +182,105 @@ jobs:
                   s.setJavaScriptCanOpenWindowsAutomatically(false);
                   s.setSupportMultipleWindows(false);
                   s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+
                   webView.setWebViewClient(new WebViewClient() {
-                      @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                      @Override
+                      public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                           return loader.shouldInterceptRequest(r.getUrl());
                       }
-                      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                           String scheme = r.getUrl().getScheme();
                           if (scheme != null && (scheme.equals("http") || scheme.equals("https"))) return false;
-                          try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) { }
+                          try {
+                              startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl()));
+                          } catch (Exception ignored) { }
                           return true;
                       }
                   });
+
                   webView.setWebChromeClient(new WebChromeClient() {
-                      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                      @Override
+                      public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                           if (fileCallback != null) fileCallback.onReceiveValue(null);
                           fileCallback = cb;
                           Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                           i.addCategory(Intent.CATEGORY_OPENABLE);
                           i.setType("image/*");
-                          try { startActivityForResult(Intent.createChooser(i, "Выберите изображение"), FILE_CHOOSER); return true; }
-                          catch (Exception e) { fileCallback = null; Toast.makeText(MainActivity.this, "Не удалось открыть галерею", Toast.LENGTH_SHORT).show(); return false; }
+                          try {
+                              startActivityForResult(Intent.createChooser(i, "Выберите изображение"), FILE_CHOOSER);
+                              return true;
+                          } catch (Exception e) {
+                              fileCallback = null;
+                              Toast.makeText(MainActivity.this, "Не удалось открыть галерею", Toast.LENGTH_SHORT).show();
+                              return false;
+                          }
                       }
-                      @Override public void onPermissionRequest(PermissionRequest r) { runOnUiThread(() -> askMediaPermission(r)); }
+
+                      @Override
+                      public void onPermissionRequest(PermissionRequest r) {
+                          runOnUiThread(() -> askMediaPermission(r));
+                      }
                   });
+
                   webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
               }
 
               private void askMediaPermission(PermissionRequest r) {
                   List<String> ask = new ArrayList<>();
                   for (String x : r.getResources()) {
-                      if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x) && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.RECORD_AUDIO);
-                      if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x) && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.CAMERA);
+                      if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)
+                          && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                          ask.add(Manifest.permission.RECORD_AUDIO);
+
+                      if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x)
+                          && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
+                          ask.add(Manifest.permission.CAMERA);
                   }
+
                   if (ask.isEmpty()) r.grant(r.getResources());
-                  else { pendingWebPermission = r; requestPermissions(ask.toArray(new String[0]), MEDIA_PERMISSION); }
+                  else {
+                      pendingWebPermission = r;
+                      requestPermissions(ask.toArray(new String[0]), MEDIA_PERMISSION);
+                  }
               }
 
-              @Override public void onRequestPermissionsResult(int code, String[] p, int[] results) {
+              @Override
+              public void onRequestPermissionsResult(int code, String[] p, int[] results) {
                   super.onRequestPermissionsResult(code, p, results);
                   if (code == MEDIA_PERMISSION && pendingWebPermission != null) {
                       boolean ok = true;
                       for (int x : results) if (x != PackageManager.PERMISSION_GRANTED) ok = false;
-                      if (ok) pendingWebPermission.grant(pendingWebPermission.getResources()); else pendingWebPermission.deny();
+                      if (ok) pendingWebPermission.grant(pendingWebPermission.getResources());
+                      else pendingWebPermission.deny();
                       pendingWebPermission = null;
                   }
               }
 
-              @Override protected void onActivityResult(int code, int result, Intent data) {
+              @Override
+              protected void onActivityResult(int code, int result, Intent data) {
                   super.onActivityResult(code, result, data);
                   if (code == FILE_CHOOSER && fileCallback != null) {
-                      Uri[] out = result == RESULT_OK && data != null && data.getData() != null ? new Uri[]{data.getData()} : null;
+                      Uri[] out = result == RESULT_OK && data != null && data.getData() != null
+                          ? new Uri[]{data.getData()} : null;
                       fileCallback.onReceiveValue(out);
                       fileCallback = null;
                   }
               }
 
-              @Override public void onBackPressed() { super.onBackPressed(); }
+              @Override
+              public void onBackPressed() {
+                  super.onBackPressed();
+              }
 
-              @Override protected void onDestroy() {
-                  if (webView != null) { webView.loadUrl("about:blank"); webView.destroy(); webView = null; }
+              @Override
+              protected void onDestroy() {
+                  if (webView != null) {
+                      webView.loadUrl("about:blank");
+                      webView.destroy();
+                      webView = null;
+                  }
                   super.onDestroy();
               }
           }
