@@ -320,6 +320,31 @@ html[data-ff=hand] body{font-family:"Chalkboard SE","Comic Sans MS","Segoe Print
 #callui .cb{width:74px;height:74px;border-radius:50%;font-size:1.8em;display:grid;place-items:center;background:var(--p2);color:var(--tx)}
 #callui .cb.red{background:#d9453f;color:#fff}#callui .cb.grn{background:#3fa34d;color:#fff}#callui .cb.lit{background:#fff;color:#111}
 #callui .cb svg{width:32px;height:32px;fill:currentColor}#callui .cb.red svg{transform:rotate(135deg)}
+
+/* иконки, стиль игры, стикеры */
+svg.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+#callui .cb svg.ic{fill:none}
+.nav button i svg{width:26px;height:26px}.ib svg{width:24px;height:24px}.send svg{width:22px;height:22px}
+.menu button{display:flex;gap:10px;align-items:center}
+.view.play{background:radial-gradient(120% 55% at 50% 0,color-mix(in srgb,var(--acc) 24%,transparent),transparent 72%)}
+.view.play .bal span{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,var(--p2),var(--p));border:2px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:14px;padding:5px 11px;font-weight:900}
+.view.play .btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;border-radius:16px;font-weight:900;letter-spacing:.03em;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 50%,#000);transition:transform .08s,box-shadow .08s}
+.view.play .btn:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 50%,#000)}
+.mystk{grid-template-columns:repeat(4,1fr)}.mystk button{position:relative;aspect-ratio:1;border-radius:14px;background:var(--p2);display:grid;place-items:center;color:var(--acc);font-size:.7em}
+.mystk img{width:100%;height:100%;object-fit:contain;border-radius:10px}.mystk .x{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#000a;color:#fff;font-size:14px;line-height:20px}
+.mystk .stplus{border:2px dashed var(--acc);flex-direction:column;gap:2px}.mystk .stplus svg{width:28px;height:28px}
+.stk.us{width:150px;height:150px}.stk.us img{width:100%;height:100%;object-fit:contain}
+#stked{position:fixed;inset:0;z-index:210;background:var(--bg);display:none;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#stked.on{display:flex}#stked .seh{display:flex;align-items:center;gap:10px;padding:10px 12px}#stked .seh b{flex:1;font-size:1.1em}
+#stked .sew{flex:none;display:grid;place-items:center;padding:6px}
+#stked canvas{width:min(86vw,44vh);aspect-ratio:1;border-radius:20px;touch-action:none;background:repeating-conic-gradient(var(--p2) 0 25%,var(--p) 0 50%) 0 0/24px 24px}
+#stked .setb{display:flex;gap:6px;padding:8px 12px}#stked .setb button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:14px;color:var(--mu);font-size:.8em;font-weight:700}
+#stked .setb button.on{background:color-mix(in srgb,var(--acc) 24%,var(--p));color:var(--acc)}
+#stked .setl{flex:1;overflow-y:auto;padding:4px 14px 14px;display:flex;flex-direction:column;gap:10px}#stked label{display:flex;gap:10px;align-items:center;color:var(--mu)}#stked label input{flex:1}
+#stked .sesw{display:flex;gap:8px;flex-wrap:wrap}#stked .sesw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}
+#stked .serow,#stked .sech{display:flex;gap:8px;flex-wrap:wrap}#stked .serow .fld{flex:1}
+#stked .sech button{padding:8px 14px;border-radius:14px;background:var(--p);color:var(--mu);font-weight:700}#stked .sech button.on{background:color-mix(in srgb,var(--acc) 28%,var(--p));color:var(--acc)}
+#stked .btn.ghost{background:var(--p);color:var(--acc)}
 </style>
 </head>
 <body>
@@ -562,9 +587,12 @@ const BL=[['happy','bounce'],['love','pulse'],['cool','wobble'],['sleepy','float
 const EM=[['🔥','pulse'],['🎉','bounce'],['😂','shake'],['💀','wobble'],['🚀','float'],['🌀','spin'],['❤️','pulse'],['👀','shake'],['🤡','flip'],['🍕','spin'],['✨','pulse'],['🐸','bounce']];
 const rs=()=>{const b=Math.random()<.5,L=b?BL:EM,x=L[Math.floor(Math.random()*L.length)];return (b?'b:':'e:')+x[0]+':'+x[1]};
 function stk(m){const[t,v,a]=m.s.split(':');return `<div class="stk a-${ANI.includes(a)?a:'pulse'} ${m.m}"><div class="sa">${t==='b'&&FC[v]?blob(v):'<span>'+esc(v)+'</span>'}</div><small>${hm(m.t)}</small></div>`}
-const pv=m=>m.gift?'🎁 Подарок':m.img?'📷 Фото':m.s?'Стикер':esc(m.x);
-function panel(){if(S.pt==='g')return gamesPanel();const t=S.pt||'b',L=t==='b'?BL.map(x=>['b:'+x[0]+':'+x[1],blob(x[0]),x[1]]):EM.map(x=>['e:'+x[0]+':'+x[1],esc(x[0]),x[1]]);
-return `<div class="pan"><div class="pt"><button data-pt="b" class="${t==='b'?'on':''}">Спотти</button><button data-pt="e" class="${t==='e'?'on':''}">Эмодзи</button><button data-pt="g" class="">Игры</button></div><div class="g">${L.map(x=>`<button class="a-${x[2]}" data-s="${x[0]}"><div class="sa">${x[1]}</div></button>`).join('')}</div></div>`}
+const pv=m=>m.gift?'Подарок':m.img?'Фото':(m.s||m.us)?'Стикер':esc(m.x);
+function panel(){const t=['b','e','m'].includes(S.pt)?S.pt:'b',
+ tabs=`<div class="pt">${[['b','Спотти'],['e','Эмодзи'],['m','Мои']].map(x=>`<button data-pt="${x[0]}" class="${t===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+ if(t==='m')return `<div class="pan">${tabs}<div class="g mystk"><button id="stnew" class="stplus">${ic('plus')}<small>Создать</small></button>${(S.stk||[]).map((u,i)=>`<button data-us="${i}"><img src="${u}"><span class="x" data-ud="${i}">×</span></button>`).join('')}</div></div>`;
+ const L=t==='b'?BL.map(x=>['b:'+x[0]+':'+x[1],blob(x[0]),x[1]]):EM.map(x=>['e:'+x[0]+':'+x[1],esc(x[0]),x[1]]);
+ return `<div class="pan">${tabs}<div class="g">${L.map(x=>`<button class="a-${x[2]}" data-s="${x[0]}"><div class="sa">${x[1]}</div></button>`).join('')}</div></div>`}
 function keep(f){const i=$('#mi'),v=i?i.value:'';f();render();const n=$('#mi');if(n&&v)n.value=v}
 function photo(f){const owner=S,chat=S.open,r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);if(S===owner&&S.open===chat)post({img:cv.toDataURL('image/jpeg',.72)})};im.src=r.result};r.readAsDataURL(f)}
 function avatar(f){const owner=S,r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=160,m=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=z;
@@ -620,7 +648,7 @@ function render(){
     if(PF.length)h+='<div class="empty" style="padding:10px">Люди</div>'+PF.map(p=>`<button class="row" data-p="${esc(p.uid)}">${AV(p)}<div class="mid"><b>${esc(p.name)}</b><div class="sub">@${esc(p.username)} · нажми, чтобы написать</div></div></button>`).join('');
     if(S.set.ny)h+='<div class="nydec"><span>🎄</span><span>⛄</span><span>🎁</span><span>⛄</span><span>🎄</span></div>';
     h+='</div>';
-    if(S.menu)h+=`<div class="menu"><button data-n="user">🔎 Найти игрока</button><button data-n="channel">📢 Новый канал</button></div>`;
+    if(S.menu)h+=`<div class="menu"><button data-n="user">${ic('search',20)} Найти игрока</button><button data-n="channel">${ic('mega',20)} Новый канал</button></div>`;
     h+=`<button class="fab" id="fab">${S.menu?'×':'✎'}</button>`;
   }
   if(v==='contacts'){
@@ -649,10 +677,10 @@ function render(){
   }
   if(v==='play'){
     const I=S.inv||{};
-    h+=`<div class="top"><h1>Играть</h1></div><div class="view play"><div class="bal"><span>🪙 ${I.c||0}</span><span>🥕 ${I.r||0}</span><span>🎄 ${I.t||0}</span><span>⛄ ${I.s||0}</span><span>🎁 ${I.g||0}</span><span>⭐ ${I.st||0}</span></div>
+    h+=`<div class="top"><h1>Играть</h1></div><div class="view play"><div class="bal"><span>${ic('coin',20,'#f5c542')} ${I.c||0}</span><span>${ic('carrot',20,'#ff8a3d')} ${I.r||0}</span><span>${ic('tree',20,'#4cc26a')} ${I.t||0}</span><span>${ic('flake',20,'#7fd3ff')} ${I.s||0}</span><span>${ic('gift',20,'#ff6bb0')} ${I.g||0}</span><span>${ic('star',20,'#ffd84d')} ${I.st||0}</span></div>
     ${bonusCard()}<div class="wheelbox"><div class="ptr"></div><div class="wheelrot" id="wh" style="transform:rotate(${wRot}deg)">${wheelSvg()}</div></div>
-    <button class="btn big ${spinning?'':'idle'}" id="spin" ${spinning?'disabled':''}>${spinning?'Крутится…':'🎡 Крутить колесо'}</button>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn" id="cgm" style="background:var(--p);color:var(--acc)">🥕 Ловец морковок</button><button class="btn" id="gmk" style="background:var(--p);color:var(--acc)">🎁 Подарок</button></div><p class="empty" style="padding:16px 10px">Выигрывай монетки, морковки, ёлочки, снеговичков и подарки</p></div>`;
+    <button class="btn big ${spinning?'':'idle'}" id="spin" ${spinning?'disabled':''}>${spinning?'Крутится…':ic('play')+' Крутить колесо'}</button>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn" id="cgm" style="background:var(--p);color:var(--acc)">${ic('carrot',20)} Ловец морковок</button><button class="btn" id="gmk" style="background:var(--p);color:var(--acc)">${ic('gift',20)} Подарок</button></div><p class="empty" style="padding:16px 10px">Выигрывай монетки, морковки, ёлочки, снеговичков и подарки</p></div>`;
   }
   if(v==='daily')h+=dailyView();
   if(v==='room')h+=roomView();
@@ -667,15 +695,15 @@ function render(){
     <input class="fld" id="pn" value="${esc(S.me.name)}" placeholder="Имя"><input class="fld" id="pu" value="${esc(S.me.user)}" placeholder="Имя пользователя"><input class="fld" id="pb" value="${esc(S.me.bio)}" placeholder="О себе"><input class="fld" id="pst" maxlength="40" value="${esc(S.me.status||'')}" placeholder="Статус: 🎧 слушаю музыку">
     <div style="text-align:center;margin-top:12px"><button class="btn" id="ps">Сохранить</button></div><p class="empty">Твой адрес: @${esc(S.me.user)}</p></div>`;
   }
-  h+=`<div class="nav">${[['chats','💬','Чаты'],['contacts','👥','Контакты'],['play','🎡','Играть'],['settings','⚙️','Настройки'],['profile','🙂','Профиль']].map(n=>`<button data-v="${n[0]}" class="${nv===n[0]?'on':''}"><i>${n[1]}</i>${n[2]}${n[0]==='play'&&bonusReady()?'<span class="dot"></span>':''}</button>`).join('')}</div>`;
+  h+=`<div class="nav">${[['chats','💬','Чаты'],['contacts','👥','Контакты'],['play','🎡','Играть'],['settings','⚙️','Настройки'],['profile','🙂','Профиль']].map(n=>`<button data-v="${n[0]}" class="${nv===n[0]?'on':''}"><i>${ic(({chats:'chat',contacts:'users',play:'play',settings:'gear',profile:'user'})[n[0]])}</i>${n[2]}${n[0]==='play'&&bonusReady()?'<span class="dot"></span>':''}</button>`).join('')}</div>`;
   if(S.open){
     const c=S.chats.find(x=>x.id===S.open),canPost=c.type!=='channel'||c.own||(c.remote&&c.cw);
     let day='';
-    h+=`<div class="chat"><div class="chead"><button class="ib" id="bk">←</button>${AV(c,c.type==='channel'?'sq':'')}
-    <div class="t" ${c.dm?`data-pu="${esc(c.peer)}" style="cursor:pointer"`:''}><b>${esc(c.name)}</b><span id="st">${c.type==='channel'?(c.pv?'🔒 приватный канал':'канал'+(aliasOf(c)?' · @'+esc(aliasOf(c)):'')):(c.dm?(c.typing?'печатает…':esc(presenceLabel(c.presence))):'канал')}</span></div>${c.pv&&c.own?'<button class="ib" id="lk">🔗</button>':''}${c.remote&&c.own&&c.type==='channel'?'<button class="ib" id="mb">👥</button>':''}${c.dm?'<button class="ib" id="callb" aria-label="Позвонить">📞</button><button class="ib" id="gsend">🎁</button>':''}<button class="ib" id="pn2">${c.pin?'📍':'📌'}</button></div>
+    h+=`<div class="chat"><div class="chead"><button class="ib" id="bk">${ic('back')}</button>${AV(c,c.type==='channel'?'sq':'')}
+    <div class="t" ${c.dm?`data-pu="${esc(c.peer)}" style="cursor:pointer"`:''}><b>${esc(c.name)}</b><span id="st">${c.type==='channel'?(c.pv?'🔒 приватный канал':'канал'+(aliasOf(c)?' · @'+esc(aliasOf(c)):'')):(c.dm?(c.typing?'печатает…':esc(presenceLabel(c.presence))):'канал')}</span></div>${c.pv&&c.own?`<button class="ib" id="lk">${ic('link')}</button>`:''}${c.remote&&c.own&&c.type==='channel'?`<button class="ib" id="mb">${ic('users')}</button>`:''}${c.dm?`<button class="ib" id="callb" aria-label="Позвонить">${ic('phone')}</button><button class="ib" id="gsend">${ic('gift')}</button>`:''}<button class="ib" id="pn2">${ic('pin')}</button></div>
     <div class="msgs ${S.set.doodle?'doodle':''}" id="ms">`;
-    h+=c.msgs.length?c.msgs.map(m=>{const d=dstr(m.t),dd=d!==day?`<div class="day">${d}</div>`:'';day=d;const tk=`<small>${hm(m.t)}${m.m==='out'?' ✓✓':''}</small>`;return dd+(m.gift?gmsg(m):m.s?stk(m):(m.img&&m.img.startsWith('data:image/'))?`<div class="b img ${m.m}"><img src="${m.img}" data-img>${tk}</div>`:`<div class="b ${m.m}">${c.type==='channel'&&m.m==='in'&&m.n&&m.from!==c.ou?`<b style="display:block;font-size:.8em;color:var(--acc)">${esc(m.n)}</b>`:''}${esc(m.x||'')}${tk}</div>`)}).join(''):'<div class="empty">Напиши первое сообщение</div>';
-    h+=`</div>${canPost?(S.pan?panel():'')+`<div class="comp"><button class="ib" id="em">${S.pan?'⌨️':'😊'}</button><input id="mi" placeholder="Сообщение" autocomplete="off"><input type="file" id="fi" accept="image/*" hidden><button class="ib" id="at">📎</button><button class="send" id="sd">➤</button></div>`:`<div class="comp" style="justify-content:center;color:var(--mu)">Писать может только автор. Он может дать вам право</div>`}</div>`;
+    h+=c.msgs.length?c.msgs.map(m=>{const d=dstr(m.t),dd=d!==day?`<div class="day">${d}</div>`:'';day=d;const tk=`<small>${hm(m.t)}${m.m==='out'?' ✓✓':''}</small>`;return dd+(m.gift?gmsg(m):(m.us&&/^data:image\/(png|webp|jpeg);base64,/.test(m.us))?`<div class="stk us ${m.m}"><img src="${m.us}"><small>${hm(m.t)}</small></div>`:m.s?stk(m):(m.img&&m.img.startsWith('data:image/'))?`<div class="b img ${m.m}"><img src="${m.img}" data-img>${tk}</div>`:`<div class="b ${m.m}">${c.type==='channel'&&m.m==='in'&&m.n&&m.from!==c.ou?`<b style="display:block;font-size:.8em;color:var(--acc)">${esc(m.n)}</b>`:''}${esc(m.x||'')}${tk}</div>`)}).join(''):'<div class="empty">Напиши первое сообщение</div>';
+    h+=`</div>${canPost?(S.pan?panel():'')+`<div class="comp"><button class="ib" id="em">${S.pan?ic('chat'):ic('smile')}</button><input id="mi" placeholder="Сообщение" autocomplete="off"><input type="file" id="fi" accept="image/*" hidden><button class="ib" id="at">${ic('clip')}</button><button class="send" id="sd">${ic('send')}</button></div>`:`<div class="comp" style="justify-content:center;color:var(--mu)">Писать может только автор. Он может дать вам право</div>`}</div>`;
   }
   if(S.big)h+=`<div class="viewer"><img src="${S.big}"></div>`;
   if(S.modal==='prize'){
@@ -781,6 +809,8 @@ function bind(){
   on('#em',()=>keep(()=>{S.pan=!S.pan}));
   document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>keep(()=>{S.pt=b.dataset.pt}));
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>post({s:b.dataset.s}));
+  on('#stnew',()=>openEditor());
+  document.querySelectorAll('[data-us]').forEach(b=>b.onclick=e=>{const i=+b.dataset.us;if(e.target.dataset.ud!==undefined){S.stk.splice(i,1);save();render();return}post({us:S.stk[i]})});
   on('#at',()=>$('#fi').click());
   const fi=$('#fi');if(fi)fi.onchange=()=>{const f=fi.files[0];if(f)photo(f)};
   document.querySelectorAll('[data-img]').forEach(i=>i.onclick=()=>{S.big=i.src;render()});
@@ -1558,7 +1588,7 @@ function callUi(){
   cu.innerHTML=`<div><div class="${ringing?'pulse':''}">${AV({name:C.name,color:C.color,av:C.av,uid:C.peer},'big')}</div><h2>${esc(C.name||'Собеседник')}</h2><div class="cst" id="cst">${cstText()}</div></div>
   <div class="cbtns">${C.status==='incoming'
     ?`<div class="cc"><button class="cb red" id="cdec" aria-label="Отклонить">${PH}</button>Отклонить</div><div class="cc"><button class="cb grn" id="cacc" aria-label="Ответить">${PH}</button>Ответить</div>`
-    :`<div class="cc"><button class="cb ${C.muted?'lit':''}" id="cmute" aria-label="Микрофон">${C.muted?'🔇':'🎤'}</button>${C.muted?'Включить':'Выключить'}</div><div class="cc"><button class="cb red" id="cend" aria-label="Завершить">${PH}</button>Завершить</div>`}</div>`;
+    :`<div class="cc"><button class="cb ${C.muted?'lit':''}" id="cmute" aria-label="Микрофон">${ic(C.muted?'micoff':'mic',30)}</button>${C.muted?'Включить':'Выключить'}</div><div class="cc"><button class="cb red" id="cend" aria-label="Завершить">${PH}</button>Завершить</div>`}</div>`;
   cu.classList.add('on');
   const b=s=>$(s);
   if(b('#cacc'))b('#cacc').onclick=acceptCall;
@@ -1572,7 +1602,7 @@ function makePc(){
   const C=CALL,pc=new RTCPeerConnection(ICE);C.pc=pc;
   C.stream.getTracks().forEach(t=>pc.addTrack(t,C.stream));
   pc.ontrack=e=>{RA.srcObject=e.streams[0]||new MediaStream([e.track]);RA.play().catch(()=>{})};
-  pc.onicecandidate=e=>{if(!e.candidate||CALL!==C)return;const j=JSON.stringify(e.candidate.toJSON());
+  pc.onicecandidate=e=>{if(!e.candidate||CALL!==C)return;{const ty=e.candidate.type||(/ typ (\w+)/.exec(e.candidate.candidate)||[])[1];C.ct=C.ct||{};C.ct[ty]=(C.ct[ty]||0)+1}const j=JSON.stringify(e.candidate.toJSON());
     if(C.created)addDoc(collection(db,'calls',C.id,'ice'),{from:me,c:j,t:now()}).catch(()=>{});else C.pend.push(j)};
   pc.onconnectionstatechange=()=>{
     if(CALL!==C||C.pc!==pc)return;const s=pc.connectionState;
@@ -1580,7 +1610,7 @@ function makePc(){
       clearTimeout(C.lostT);C.lost=false;stopRing();clearTimeout(C.ringT);
       if(!C.t0){C.t0=now();C.status='live';startTick();callUi();wake()}else{C.status='live';setCst()}
     }else if(s==='disconnected'){
-      C.lost=true;setCst();clearTimeout(C.lostT);C.lostT=setTimeout(()=>{if(CALL===C&&C.pc.connectionState!=='connected')endCall('lost')},8000);
+      C.lost=true;setCst();clearTimeout(C.lostT);C.lostT=setTimeout(()=>{if(CALL===C&&C.pc.connectionState!=='connected')endCall('lost')},15000);
     }else if(s==='failed')endCall('failed');
   };
   return pc;
@@ -1687,11 +1717,99 @@ function endCall(reason,fromRemote){
   if(reason==='declined'&&C.role==='out')toast('📞 '+nm+' отклонил(а) звонок');
   else if(reason==='missed'&&C.role==='in'&&!C.t0)toast('📞 Пропущенный звонок: '+nm);
   else if(reason==='missed'&&C.role==='out')toast('📞 '+nm+' не ответил(а)');
-  else if(reason==='failed')toast('📞 Не удалось соединиться. Возможно, нужен TURN-сервер');
+  else if(reason==='failed')toast(C.ct&&!C.ct.relay?'Не удалось соединиться: TURN не дал маршрут (relay: 0). Проверь ключ Metered или подключись к Wi‑Fi':'Не удалось соединиться. Подключись к Wi‑Fi и попробуй ещё раз');
   else if(reason==='lost')toast('📞 Связь потеряна');
   else if(dur)toast('📞 Звонок завершён · '+fmtDur(dur));
 }
 addEventListener('beforeunload',()=>{if(CALL&&CALL.created)updateDoc(doc(db,'calls',CALL.id),{status:'ended',endedBy:me}).catch(()=>{})});
+
+
+// ================= ИКОНКИ =================
+const IC={chat:'M4 5h16v11H9l-5 4z',users:'M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.500a3.200 3.200 0 010 6.200M18 14.300c2.200.6 3.500 2.400 3.500 5.700',
+ play:'M7 8h10a4 4 0 014 4v2a3 3 0 01-5.200 2l-1.300-1.500h-5L8.200 16A3 3 0 013 14v-2a4 4 0 014-4zM8 10.500v3M6.500 12h3M16 11.500h.01M18 13h.01',
+ gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100',
+ user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.600-6.500 8-6.500s8 2.500 8 6.500',search:'M11 18a7 7 0 100-14 7 7 0 000 14zM20.500 20.500L16 16',
+ mega:'M4 10v4h3l8 4V6L7 10zM18.500 9.500a4 4 0 010 5',phone:'M6.600 10.800a15 15 0 006.600 6.600l2.200-2.200c.3-.3.7-.4 1-.2 1.100.4 2.300.6 3.600.6.5 0 1 .4 1 1V20c0 .6-.5 1-1 1C9.600 21 3 14.400 3 6c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.300.2 2.500.6 3.600.1.400 0 .8-.2 1z',
+ gift:'M4 11h16v9H4zM3 7.500h18V11H3zM12 7.500V20M12 7.500C10 3.500 6.500 4.500 8 7M12 7.500c2-4 5.500-3 4-.5',pin:'M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7',
+ smile:'M12 21a9 9 0 100-18 9 9 0 000 18zM8.500 14a4 4 0 007 0M9 9.500h.01M15 9.500h.01',clip:'M20 11.500l-8 8a5 5 0 01-7-7l8.500-8.500a3.500 3.500 0 015 5L10 17.500a2 2 0 01-3-3l7.500-7.500',
+ send:'M21 3L3 10.500l7 2.500 2.500 7zM10 13l11-10',back:'M15 5l-7 7 7 7',plus:'M12 5v14M5 12h14',link:'M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1',
+ coin:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16.500a4.500 4.500 0 100-9 4.500 4.500 0 000 9z',carrot:'M14.500 8.500L4 20l11.500-3.500M14.500 8.500a4 4 0 115.500 5.500l-4.500 2.500M17 5l1-2M19.500 7.500l2-1',
+ tree:'M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5',flake:'M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9',star:'M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.800 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z',
+ close:'M6 6l12 12M18 6L6 18',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01',text:'M5 6V4h14v2M12 4v16M9 20h6',pen:'M4 20l1-4L16.500 4.500a2 2 0 013 3L8 19z',
+ mic:'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4',micoff:'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4M4 4l16 16'};
+const ic=(n,z=24,c)=>`<svg class="ic" viewBox="0 0 24 24" width="${z}" height="${z}"${c?` style="color:${c}"`:''}><path d="${IC[n]||''}"/></svg>`;
+
+// ================= РЕДАКТОР СТИКЕРОВ =================
+const SE=document.createElement('div');SE.id='stked';document.body.appendChild(SE);
+let E=null;
+const PAL=['#ffffff','#111111','#ff4d4d','#ffb020','#ffe14d','#4ddb7a','#3db7ff','#a06bff','#ff6bd0'];
+const fnt=z=>`800 ${z}px Nunito,"Segoe UI",system-ui,sans-serif`;
+function openEditor(){
+  E={img:null,base:1,z:1,x:256,y:256,shape:'round',border:true,tool:'photo',texts:[],strokes:[],sel:-1,col:'#ffffff',dcol:'#ff4d4d',sz:64,bw:10,d:null};
+  SE.innerHTML=`<div class="seh"><button class="ib" id="sx">${ic('close')}</button><b>Новый стикер</b><button class="btn" id="sok">Готово</button></div><div class="sew"><canvas id="sc" width="512" height="512"></canvas></div>
+  <div class="setb">${[['photo','image','Фото'],['text','text','Текст'],['draw','pen','Рисунок']].map(t=>`<button data-st2="${t[0]}">${ic(t[1],22)}<span>${t[2]}</span></button>`).join('')}</div><div class="setl" id="setl"></div><input type="file" id="sfile" accept="image/*" hidden>`;
+  SE.classList.add('on');
+  $('#sx').onclick=edClose;$('#sok').onclick=edSave;
+  SE.querySelectorAll('[data-st2]').forEach(b=>b.onclick=()=>{E.tool=b.dataset.st2;E.sel=-1;edTool();rd()});
+  $('#sfile').onchange=e=>{const f=e.target.files[0];if(f)edLoad(f)};
+  const cv=$('#sc'),pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*512/r.width,(e.clientY-r.top)*512/r.height]};
+  cv.onpointerdown=e=>{const[x,y]=pt(e,cv);try{cv.setPointerCapture(e.pointerId)}catch(_){}E.d={x,y};
+    if(E.tool==='draw')E.strokes.push({c:E.dcol,w:E.bw,p:[[x,y]]});
+    else if(E.tool==='text'){const g=cv.getContext('2d');E.sel=-1;for(let i=E.texts.length-1;i>=0;i--){const t=E.texts[i];g.font=fnt(t.sz);if(Math.abs(x-t.x)<g.measureText(t.t).width/2+14&&Math.abs(y-t.y)<t.sz*.7){E.sel=i;break}}const d=$('#sdel');if(d)d.hidden=E.sel<0}
+    rd()};
+  cv.onpointermove=e=>{if(!E||!E.d)return;const[x,y]=pt(e,cv),dx=x-E.d.x,dy=y-E.d.y;E.d={x,y};
+    if(E.tool==='draw')E.strokes[E.strokes.length-1].p.push([x,y]);else if(E.tool==='photo'){E.x+=dx;E.y+=dy}else if(E.sel>=0){E.texts[E.sel].x+=dx;E.texts[E.sel].y+=dy}
+    rd()};
+  cv.onpointerup=cv.onpointercancel=()=>{if(E)E.d=null};
+  edTool();rd();$('#sfile').click();
+}
+const rd=()=>{if(E)edDraw($('#sc'),false)};
+function edTool(){
+  const t=E.tool,L=$('#setl');SE.querySelectorAll('[data-st2]').forEach(b=>b.classList.toggle('on',b.dataset.st2===t));
+  const sw=`<div class="sesw">${PAL.map(c=>`<button data-c="${c}" style="background:${c}"></button>`).join('')}</div>`;
+  L.innerHTML=t==='photo'?`<button class="btn" id="spick">${E.img?'Другое фото':'Выбрать из галереи'}</button><label>Масштаб<input type="range" id="szm" min=".5" max="4" step=".01" value="${E.z}"></label><div class="sech">${[['round','Скруглённый'],['circle','Круг'],['sq','Квадрат']].map(x=>`<button data-sh="${x[0]}" class="${E.shape===x[0]?'on':''}">${x[1]}</button>`).join('')}<button data-bd class="${E.border?'on':''}">Белая рамка</button></div>`
+   :t==='text'?`<div class="serow"><input class="fld" id="stx" maxlength="40" placeholder="Надпись"><button class="btn" id="sadd">Добавить</button></div>${sw}<label>Размер<input type="range" id="ssz" min="24" max="140" value="${E.sz}"></label><button class="btn ghost" id="sdel" hidden>Удалить надпись</button>`
+   :`${sw}<label>Толщина<input type="range" id="sbw" min="3" max="40" value="${E.bw}"></label><div class="serow"><button class="btn ghost" id="sund">Отменить</button><button class="btn ghost" id="sclr">Стереть всё</button></div>`;
+  const on=(q,f)=>{const e=$(q);if(e)e.onclick=f};
+  on('#spick',()=>$('#sfile').click());
+  const zm=$('#szm');if(zm)zm.oninput=()=>{E.z=+zm.value;rd()};
+  L.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{E.shape=b.dataset.sh;edTool();rd()});
+  L.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{E.border=!E.border;edTool();rd()});
+  L.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(E.tool==='draw')E.dcol=b.dataset.c;else{E.col=b.dataset.c;if(E.sel>=0)E.texts[E.sel].col=E.col}rd()});
+  on('#sadd',()=>{const i=$('#stx'),v=i.value.trim();if(!v)return;E.texts.push({t:v,x:256,y:256,sz:E.sz,col:E.col});E.sel=E.texts.length-1;i.value='';$('#sdel').hidden=false;rd()});
+  const sz=$('#ssz');if(sz)sz.oninput=()=>{E.sz=+sz.value;if(E.sel>=0)E.texts[E.sel].sz=E.sz;rd()};
+  on('#sdel',()=>{if(E.sel>=0){E.texts.splice(E.sel,1);E.sel=-1;$('#sdel').hidden=true;rd()}});
+  const bw=$('#sbw');if(bw)bw.oninput=()=>{E.bw=+bw.value};
+  on('#sund',()=>{E.strokes.pop();rd()});on('#sclr',()=>{E.strokes=[];rd()});
+}
+function edLoad(f){
+  const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{const m=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    if(!E)return;E.img=c;E.base=Math.max(512/c.width,512/c.height);E.z=1;E.x=E.y=256;edTool();rd()};
+  im.onerror=()=>toast('Не удалось открыть фото');im.src=u;
+}
+function edPath(c,p){const w=512-2*p,r=E.shape==='circle'?w/2:E.shape==='round'?90:0;c.beginPath();if(r&&c.roundRect)c.roundRect(p,p,w,w,r);else c.rect(p,p,w,w)}
+function edDraw(cv,final){
+  const c=cv.getContext('2d'),f=cv.width/512;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.scale(f,f);
+  const p=E.border?10:0;edPath(c,p);
+  if(E.img){c.save();c.clip();const k=E.base*E.z,w=E.img.width*k,h=E.img.height*k;c.drawImage(E.img,E.x-w/2,E.y-h/2,w,h);c.restore()}else if(!final){c.fillStyle='#ffffff18';c.fill()}
+  if(E.border&&(E.img||final)){edPath(c,5);c.lineWidth=10;c.strokeStyle='#fff';c.stroke()}
+  c.lineCap=c.lineJoin='round';
+  E.strokes.forEach(s=>{c.strokeStyle=s.c;c.lineWidth=s.w;c.beginPath();s.p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(s.p.length===1)c.lineTo(s.p[0][0]+.1,s.p[0][1]);c.stroke()});
+  E.texts.forEach((t,i)=>{c.font=fnt(t.sz);c.textAlign='center';c.textBaseline='middle';c.lineWidth=t.sz/6;c.strokeStyle=t.col==='#111111'?'#fff':'#000c';c.strokeText(t.t,t.x,t.y);c.fillStyle=t.col;c.fillText(t.t,t.x,t.y);
+    if(!final&&i===E.sel){const w=c.measureText(t.t).width/2+10;c.save();c.setLineDash([8,6]);c.lineWidth=2;c.strokeStyle='#fff';c.strokeRect(t.x-w,t.y-t.sz*.65,w*2,t.sz*1.3);c.restore()}});
+}
+function edExport(){
+  const cv=document.createElement('canvas');let u='';
+  for(let z=256;z>=128;z-=32){cv.width=cv.height=z;edDraw(cv,true);u=cv.toDataURL('image/webp',.85);if(!u.startsWith('data:image/webp'))u=cv.toDataURL('image/png');if(u.length<56000)break}
+  return u;
+}
+function edSave(){
+  if(!E.img&&!E.texts.length&&!E.strokes.length){toast('Добавь фото, надпись или рисунок');return}
+  S.stk=S.stk||[];if(S.stk.length>=12){toast('Максимум 12 стикеров. Удали лишний');return}
+  S.stk.unshift(edExport());S.pan=1;S.pt='m';edClose();save();render();toast('Стикер сохранён');
+}
+function edClose(){E=null;SE.classList.remove('on');SE.innerHTML=''}
 
 function fit(){const a=$('#app'),w=innerWidth,h=innerHeight,sw=w>h?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
   if(matchMedia('(pointer:coarse)').matches&&sw&&w>sw*1.25){const z=w/sw;a.style.zoom=z;a.style.width=(w/z)+'px';a.style.height=(h/z)+'px'}
