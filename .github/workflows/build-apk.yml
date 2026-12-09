@@ -1,3 +1,4 @@
+here
 name: Build Spotty APK
 
 on:
@@ -18,6 +19,7 @@ jobs:
           test -f spotty-5.html
           test -f spotty_icon.png
           test -f google-services.json
+          test -f MyFirebaseMessagingService.java
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -34,9 +36,11 @@ jobs:
         shell: bash
         run: |
           mkdir -p app/src/main/assets app/src/main/java/com/lordix/spotty app/src/main/res/values app/src/main/res/drawable-nodpi
+
           cp spotty-5.html app/src/main/assets/index.html
           cp spotty_icon.png app/src/main/res/drawable-nodpi/ic_launcher.png
           cp google-services.json app/google-services.json
+          cp MyFirebaseMessagingService.java app/src/main/java/com/lordix/spotty/
 
           cat > settings.gradle <<'GRADLE'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -81,6 +85,7 @@ jobs:
 
           dependencies {
               implementation 'androidx.webkit:webkit:1.12.1'
+              implementation 'androidx.core:core:1.15.0'
               implementation platform('com.google.firebase:firebase-bom:34.0.0')
               implementation 'com.google.firebase:firebase-messaging'
           }
@@ -110,6 +115,15 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
+
+                  <service
+                      android:name=".MyFirebaseMessagingService"
+                      android:exported="false">
+                      <intent-filter>
+                          <action android:name="com.google.firebase.MESSAGING_EVENT" />
+                      </intent-filter>
+                  </service>
+
               </application>
           </manifest>
           XML
@@ -155,13 +169,24 @@ jobs:
               private ValueCallback<Uri[]> fileCallback;
               private PermissionRequest pendingWebPermission;
 
-              @Override public void onCreate(Bundle state) {
+              @Override
+              public void onCreate(Bundle state) {
                   super.onCreate(state);
+
                   getWindow().setStatusBarColor(android.graphics.Color.rgb(16,18,17));
                   getWindow().setNavigationBarColor(android.graphics.Color.rgb(16,18,17));
+
                   if (Build.VERSION.SDK_INT >= 29) {
                       getWindow().setNavigationBarContrastEnforced(false);
                       getWindow().setStatusBarContrastEnforced(false);
+                  }
+
+                  if (Build.VERSION.SDK_INT >= 33 &&
+                      checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                          != PackageManager.PERMISSION_GRANTED) {
+                      requestPermissions(
+                          new String[]{Manifest.permission.POST_NOTIFICATIONS}, 43
+                      );
                   }
 
                   webView = new WebView(this);
@@ -185,14 +210,16 @@ jobs:
 
                   webView.setWebViewClient(new WebViewClient() {
                       @Override
-                      public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                      public android.webkit.WebResourceResponse shouldInterceptRequest(
+                          WebView v, WebResourceRequest r) {
                           return loader.shouldInterceptRequest(r.getUrl());
                       }
 
                       @Override
                       public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                           String scheme = r.getUrl().getScheme();
-                          if (scheme != null && (scheme.equals("http") || scheme.equals("https"))) return false;
+                          if (scheme != null &&
+                              (scheme.equals("http") || scheme.equals("https"))) return false;
                           try {
                               startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl()));
                           } catch (Exception ignored) { }
@@ -202,18 +229,28 @@ jobs:
 
                   webView.setWebChromeClient(new WebChromeClient() {
                       @Override
-                      public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                      public boolean onShowFileChooser(
+                          WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                           if (fileCallback != null) fileCallback.onReceiveValue(null);
                           fileCallback = cb;
+
                           Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                           i.addCategory(Intent.CATEGORY_OPENABLE);
                           i.setType("image/*");
+
                           try {
-                              startActivityForResult(Intent.createChooser(i, "Выберите изображение"), FILE_CHOOSER);
+                              startActivityForResult(
+                                  Intent.createChooser(i, "Выберите изображение"),
+                                  FILE_CHOOSER
+                              );
                               return true;
                           } catch (Exception e) {
                               fileCallback = null;
-                              Toast.makeText(MainActivity.this, "Не удалось открыть галерею", Toast.LENGTH_SHORT).show();
+                              Toast.makeText(
+                                  MainActivity.this,
+                                  "Не удалось открыть галерею",
+                                  Toast.LENGTH_SHORT
+                              ).show();
                               return false;
                           }
                       }
@@ -229,60 +266,15 @@ jobs:
 
               private void askMediaPermission(PermissionRequest r) {
                   List<String> ask = new ArrayList<>();
+
                   for (String x : r.getResources()) {
                       if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)
-                          && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                          && checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                          != PackageManager.PERMISSION_GRANTED) {
                           ask.add(Manifest.permission.RECORD_AUDIO);
+                      }
 
-                      if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x)
-                          && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
-                          ask.add(Manifest.permission.CAMERA);
-                  }
-
-                  if (ask.isEmpty()) r.grant(r.getResources());
-                  else {
-                      pendingWebPermission = r;
-                      requestPermissions(ask.toArray(new String[0]), MEDIA_PERMISSION);
-                  }
-              }
-
-              @Override
-              public void onRequestPermissionsResult(int code, String[] p, int[] results) {
-                  super.onRequestPermissionsResult(code, p, results);
-                  if (code == MEDIA_PERMISSION && pendingWebPermission != null) {
-                      boolean ok = true;
-                      for (int x : results) if (x != PackageManager.PERMISSION_GRANTED) ok = false;
-                      if (ok) pendingWebPermission.grant(pendingWebPermission.getResources());
-                      else pendingWebPermission.deny();
-                      pendingWebPermission = null;
-                  }
-              }
-
-              @Override
-              protected void onActivityResult(int code, int result, Intent data) {
-                  super.onActivityResult(code, result, data);
-                  if (code == FILE_CHOOSER && fileCallback != null) {
-                      Uri[] out = result == RESULT_OK && data != null && data.getData() != null
-                          ? new Uri[]{data.getData()} : null;
-                      fileCallback.onReceiveValue(out);
-                      fileCallback = null;
-                  }
-              }
-
-              @Override
-              public void onBackPressed() {
-                  super.onBackPressed();
-              }
-
-              @Override
-              protected void onDestroy() {
-                  if (webView != null) {
-                      webView.loadUrl("about:blank");
-                      webView.destroy();
-                      webView = null;
-                  }
-                  super.onDestroy();
-              }
+   }
           }
           JAVA
 
