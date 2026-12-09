@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "255026441243",
+    "project_id": "spotty-1ae76",
+    "storage_bucket": "spotty-1ae76.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:255026441243:android:24992913108160daa51cbe",
+        "android_client_info": {
+          "package_name": "com.lordix.spotty"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbSTB1NDgg9A9GyNGw9N8HiHcm-aFY8vY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
